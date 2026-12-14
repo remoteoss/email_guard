@@ -1,6 +1,6 @@
 name: Update domain lists
 
-# Every Monday, rebuilds the disposable and free lists from their open-source sources
+# On the 1st of each month, rebuilds the disposable and free lists from their open-source sources
 # (scripts/update_lists.sh). When they changed, it opens a pull request on the
 # update-domain-lists branch, or updates the open one (scripts/open_update_pr.sh). A person
 # reviews and merges it. The Action never pushes to master.
@@ -11,7 +11,7 @@ name: Update domain lists
 
 on:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 6 1 * *"
   workflow_dispatch:
   pull_request:
     paths:
@@ -50,7 +50,7 @@ jobs:
       - name: Test today's lists
         run: mix test
 
-  # Weekly, by hand, or after a merge to master: release, then open or update the pull request.
+  # Monthly, by hand, or after a merge to master: release, then open or update the pull request.
   update:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04

@@ -9,7 +9,7 @@ Comes with two lists out of the box:
 * `DisposableList` - based on [mailchecker's list](https://github.com/FGRibreau/mailchecker), about **57,700 domains**;
 * `FreeList` - based on [microlink's free email domains](https://github.com/microlinkhq/free-email-domains) and the 1.2.3 list, excluding domains in `DisposableList`, about **4,900 domains**.
 
-The lists update every week: see [Updating the lists](#updating-the-lists).
+The lists update every month: see [Updating the lists](#updating-the-lists).
 
 You can also plug your own dataset by implementing the `EmailGuard.List` behaviour ✌️
 
@@ -63,7 +63,7 @@ Note that `EmailGuard` expects a valid email address or domain as input.
 
 ## Updating the lists
 
-The `Update domain lists` GitHub Action runs every Monday. It rebuilds both lists with
+The `Update domain lists` GitHub Action runs on the 1st of each month. It rebuilds both lists with
 `scripts/update_lists.sh`. When they changed, it opens a pull request on the `update-domain-lists`
 branch (or updates the open one) with the next patch version. A person reviews it and merges it.
 The merge tags the version and creates a GitHub Release that lists the removed and added domains.

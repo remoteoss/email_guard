@@ -89,7 +89,7 @@ list_domains() {
   echo "</details>"
 }
 {
-  echo "The weekly update found changes in the sources. Run: $run_url (its domain-lists artifact has every domain)."
+  echo "The monthly update found changes in the sources. Run: $run_url (its domain-lists artifact has every domain)."
   echo
   cat "$out/summary.md"
   echo

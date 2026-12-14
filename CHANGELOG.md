@@ -1,7 +1,7 @@
 # Changelog
 
 # 1.3.0
-- The lists update every week from their sources: a GitHub Action opens a pull request, and merging it releases a new version. See "Updating the lists" in the README.
+- The lists update every month from their sources: a GitHub Action opens a pull request, and merging it releases a new version. See "Updating the lists" in the README.
 - Updated the disposable list from mailchecker: 93 domains removed, 24,195 added.
 - The free list now comes from microlink's free email domains and the 1.2.3 list: 354 domains removed (company domains, domains that cannot receive email, and domains now on the disposable list), 290 added.
 - The lists recompile when their files change.
