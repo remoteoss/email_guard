@@ -2,7 +2,7 @@
 # Tags and releases the version in mix.exs, when it has no tag or no GitHub Release yet.
 #
 # Usage: scripts/release.sh
-# Run on master after a pull request that changes the version merges. The release notes give the
+# Run on master; it does nothing when the version is already released. The release notes give the
 # domains removed and added since the previous tag, and the full lists are attached.
 # Needs a clone with tags (fetch-depth: 0), push access to origin for the tag, and gh with
 # GH_TOKEN.

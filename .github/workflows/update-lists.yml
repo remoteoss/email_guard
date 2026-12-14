@@ -3,8 +3,11 @@ name: Update domain lists
 # Every Monday, rebuilds the disposable and free lists from their open-source sources
 # (scripts/update_lists.sh). When they changed, it opens a pull request on the
 # update-domain-lists branch, or updates the open one (scripts/open_update_pr.sh). A person
-# reviews and merges it. Each merge to master that changes the version in mix.exs tags and
-# releases that version (scripts/release.sh).
+# reviews and merges it. The Action never pushes to master.
+#
+# Each run first releases the version in mix.exs if it has no tag or release yet
+# (scripts/release.sh), so merging the pull request releases it. A merge that changes
+# priv/sources/ rebuilds the pull request. To retry a failed release, run the workflow by hand.
 
 on:
   schedule:
@@ -19,6 +22,7 @@ on:
     branches: [master]
     paths:
       - "mix.exs"
+      - "priv/sources/**"
 
 permissions:
   contents: read
@@ -46,9 +50,9 @@ jobs:
       - name: Test today's lists
         run: mix test
 
-  # Weekly, or by hand: open or update the pull request with the new lists.
+  # Weekly, by hand, or after a merge to master: release, then open or update the pull request.
   update:
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     concurrency:
       group: update-lists
@@ -61,7 +65,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # open_update_pr.sh reads the tags
+          fetch-depth: 0 # the scripts read the tags
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Release the version in mix.exs, if it is new
+        run: scripts/release.sh
       - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
         with:
           otp-version: ${{ env.OTP_VERSION }}
@@ -77,28 +87,4 @@ jobs:
           name: domain-lists
           path: ${{ runner.temp }}/lists
       - name: Open or update the pull request
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          scripts/open_update_pr.sh "$RUNNER_TEMP/lists" "${{ steps.lists.outputs.changed }}"
-
-  # After a merge to master that changes the version: tag it and create the GitHub Release.
-  release:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: release
-      cancel-in-progress: false
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # release.sh reads the tags
-      - name: Tag and release
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          scripts/release.sh
+        run: scripts/open_update_pr.sh "$RUNNER_TEMP/lists" "${{ steps.lists.outputs.changed }}"

@@ -39,6 +39,7 @@ MIN_MAILCHECKER=${MIN_MAILCHECKER:-40000}
 MIN_MICROLINK=${MIN_MICROLINK:-20000}
 MIN_INACTIVE=${MIN_INACTIVE:-1000}
 MIN_ALLOWLIST=${MIN_ALLOWLIST:-20}
+MAX_ALLOWLIST=${MAX_ALLOWLIST:-200}
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 priv="$root/priv"
@@ -85,13 +86,16 @@ normalize <"$work/mailchecker.raw" >"$work/mailchecker.txt"
 json_domains "$work/microlink.json" "$work/microlink.txt" "microlink's domains.json"
 json_domains "$work/inactive.json" "$work/inactive.txt" "microlink's inactive-domains.json"
 # The allowlist is a JavaScript array: `export const ALLOWLIST = [ 'a.com', ... ]`.
-awk '/^export const ALLOWLIST = \[/ { inside = 1; next } inside && /^\]/ { inside = 0 } inside' \
+awk '/^export const ALLOWLIST = \[/ { inside = 1; next } inside && /^[[:space:]]*\]|^export / { inside = 0 } inside' \
   "$work/sources.mjs" | tr -d "',\"" | normalize >"$work/allowlist.txt"
 
 require_count "$work/mailchecker.txt" "$MIN_MAILCHECKER" "mailchecker"
 require_count "$work/microlink.txt" "$MIN_MICROLINK" "microlink"
 require_count "$work/inactive.txt" "$MIN_INACTIVE" "microlink inactive domains"
 require_count "$work/allowlist.txt" "$MIN_ALLOWLIST" "microlink allowlist"
+# A much longer allowlist means the parse above read past the end of the array.
+[[ $(wc -l <"$work/allowlist.txt") -le $MAX_ALLOWLIST ]] ||
+  fail "microlink allowlist has more than $MAX_ALLOWLIST domains; check how scripts/sources.mjs changed"
 
 # Stop if microlink's sources are not the ones this script knows.
 grep -oE "url: '[^']+'" "$work/sources.mjs" | sed -E "s/^url: '(.*)'$/\1/" | sort >"$work/their_sources.txt"
