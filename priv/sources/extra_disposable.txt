@@ -1,0 +1,2 @@
+# Domains that are on the disposable list even when no source lists them.
+# Add a domain here to keep it on the list when a source drops it. Add a comment with the reason.

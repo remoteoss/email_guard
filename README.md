@@ -6,8 +6,10 @@ Focused on **performance** and features the **largest** database of domains avai
 
 Comes with two lists out of the box:
 
-* `DisposableList` - based on [mailchecker's list](https://raw.githubusercontent.com/FGRibreau/mailchecker/master/list.txt), total **33,606 domains**;
-* `FreeList` - based on [this list](https://gist.github.com/ammarshah/f5c2624d767f91a7cbdc4e54db8dd0bf) excl. already listed in `DisposableList`, total **5009 domains**.
+* `DisposableList` - based on [mailchecker's list](https://github.com/FGRibreau/mailchecker), about **57,700 domains**;
+* `FreeList` - based on [microlink's free email domains](https://github.com/microlinkhq/free-email-domains) and the 1.2.3 list, excluding domains in `DisposableList`, about **4,900 domains**.
+
+The lists update every week: see [Updating the lists](#updating-the-lists).
 
 You can also plug your own dataset by implementing the `EmailGuard.List` behaviour ✌️
 
@@ -58,6 +60,30 @@ iex> EmailGuard.check("svilen@gmail.com", lists)
 To provide your own custom list see the `EmailGuard.List` behaviour.
 
 Note that `EmailGuard` expects a valid email address or domain as input.
+
+## Updating the lists
+
+The `Update domain lists` GitHub Action runs every Monday. It rebuilds both lists with
+`scripts/update_lists.sh`. When they changed, it opens a pull request on the `update-domain-lists`
+branch (or updates the open one) with the next patch version. A person reviews it and merges it.
+The merge tags the version and creates a GitHub Release that lists the removed and added domains.
+
+The free list follows microlink: a domain leaves it when microlink marks it as a company domain
+(its allowlist) or as unable to receive email (its inactive list). Old domains from the 1.2.3 list
+that microlink never had stay on the free list.
+
+The files in `priv/sources/` let a person override the sources:
+
+* `not_email_providers.txt` - domains that are on neither list;
+* `extra_disposable.txt` - domains that stay on the disposable list;
+* `free_list_base.txt` - the 1.2.3 free list, kept as a source.
+
+To try an update locally (needs `curl` and `jq`):
+
+```sh
+scripts/update_lists.sh
+mix test
+```
 
 ## Benchmark
 
