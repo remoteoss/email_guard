@@ -83,7 +83,7 @@ list_domains() {
   echo
   echo "<details><summary>$label ($n)</summary>"
   echo
-  sed 's/^/- /' "$file" | head -500
+  head -500 "$file" | sed 's/^/- /'
   [[ $n -le 500 ]] || echo "- ... and $((n - 500)) more: see the domain-lists artifact of the run"
   echo
   echo "</details>"
@@ -96,6 +96,7 @@ list_domains() {
   echo "Check the removals first: a domain that leaves both lists becomes trusted by consumers."
   echo "To keep a domain on a list or off both lists, change the files in \`priv/sources/\` in a separate pull request, then run this workflow again. Do not push to this branch: the next run rebuilds it from master."
   echo "Merging this pull request releases $version."
+  list_domains "$out/disputed.txt" "Disposable here, but microlink says neither free nor disposable (add real companies to not_email_providers.txt)"
   list_domains "$out/disposable_removed.txt" "Leave the disposable list"
   list_domains "$out/free_removed.txt" "Leave the free list"
   list_domains "$out/disposable_added.txt" "Join the disposable list"

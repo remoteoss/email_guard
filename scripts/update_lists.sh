@@ -15,7 +15,8 @@
 # script before any list changes.
 #
 # Usage: scripts/update_lists.sh [out_dir]
-# Writes <list>_added.txt, <list>_removed.txt and summary.md to out_dir (default: a temp dir).
+# Writes <list>_added.txt, <list>_removed.txt, disputed.txt (disposable domains that microlink's
+# allowlist names) and summary.md to out_dir (default: a temp dir).
 # Prints changed=true|false, also to $GITHUB_OUTPUT when it is set.
 set -euo pipefail
 export LC_ALL=C
@@ -124,6 +125,8 @@ normalize <"$priv/sources/free_list_base.txt" >"$work/base.txt"
 
 sort -u "$work/mailchecker.txt" "$work/extra_disposable.txt" |
   comm -23 - "$work/ours.txt" >"$work/disposable.txt"
+# The sources disagree on these: mailchecker calls them disposable, microlink calls them neither.
+comm -12 "$work/disposable.txt" "$work/allowlist.txt" >"$out/disputed.txt"
 comm -23 "$work/base.txt" "$work/inactive.txt" >"$work/base_active.txt"
 comm -23 "$work/microlink.txt" "$work/microlink_disposable.txt" |
   sort -u - "$work/base_active.txt" |

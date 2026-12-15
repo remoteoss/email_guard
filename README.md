@@ -72,6 +72,10 @@ The free list follows microlink: a domain leaves it when microlink marks it as a
 (its allowlist) or as unable to receive email (its inactive list). Old domains from the 1.2.3 list
 that microlink never had stay on the free list.
 
+The sources can disagree: mailchecker calls a few domains disposable that microlink's allowlist
+calls neither free nor disposable. They stay on the disposable list, and the pull request lists
+them so a person can move each real company to `not_email_providers.txt`.
+
 The files in `priv/sources/` let a person override the sources:
 
 * `not_email_providers.txt` - domains that are on neither list;
