@@ -1,0 +1,89 @@
+name: Update domain lists
+
+# On the 1st of each month, rebuilds the disposable and free lists from their open-source sources
+# (scripts/update_lists.sh). When they changed, it opens a pull request on the
+# update-domain-lists branch, or updates the open one (scripts/open_update_pr.sh). A person
+# reviews and merges it. The Action never pushes to master.
+#
+# Each run first releases the version in mix.exs if it has no tag or release yet
+# (scripts/release.sh), so merging the pull request releases it. A merge that changes
+# priv/sources/ rebuilds the pull request. To retry a failed release, run the workflow by hand.
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/update-lists.yml"
+      - "priv/sources/**"
+      - "scripts/**"
+  push:
+    branches: [master]
+    paths:
+      - "mix.exs"
+      - "priv/sources/**"
+
+permissions:
+  contents: read
+
+env:
+  OTP_VERSION: "27"
+  ELIXIR_VERSION: "1.18"
+
+jobs:
+  # On a pull request: build the lists and run the tests, with no push.
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+      - name: Build the lists from today's sources
+        run: |
+          scripts/update_lists.sh "$RUNNER_TEMP/lists"
+          cat "$RUNNER_TEMP/lists/summary.md" >>"$GITHUB_STEP_SUMMARY"
+      - name: Test today's lists
+        run: mix test
+
+  # Monthly, by hand, or after a merge to master: release, then open or update the pull request.
+  update:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: update-lists
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the scripts read the tags
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Release the version in mix.exs, if it is new
+        run: scripts/release.sh
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+      - name: Build the lists
+        id: lists
+        run: |
+          scripts/update_lists.sh "$RUNNER_TEMP/lists"
+          cat "$RUNNER_TEMP/lists/summary.md" >>"$GITHUB_STEP_SUMMARY"
+      - run: mix test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: domain-lists
+          path: ${{ runner.temp }}/lists
+      - name: Open or update the pull request
+        run: scripts/open_update_pr.sh "$RUNNER_TEMP/lists" "${{ steps.lists.outputs.changed }}"

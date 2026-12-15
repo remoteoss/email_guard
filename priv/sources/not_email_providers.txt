@@ -1,0 +1,7 @@
+# Domains that are never on the disposable or free list, even when a source lists them.
+# Add a domain here when a source wrongly lists a company or a service that does not give out
+# email addresses. Add a comment with the reason.
+
+easypost.com   # shipping API company, removed from the free list in 1.2.2
+tornbanner.com # removed from the disposable list in 1.2.1
+unlimit.com    # payments company, removed from the disposable list in 1.2.3

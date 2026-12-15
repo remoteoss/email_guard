@@ -12,6 +12,8 @@ defmodule EmailGuard.List do
     filename = opts[:filename] || raise(ArgumentError, message: "expected :filename")
 
     quote bind_quoted: [filepath: path_to_list(filename)] do
+      @external_resource filepath
+
       @list filepath
             |> File.stream!()
             |> Stream.map(&String.trim/1)
