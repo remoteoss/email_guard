@@ -32,11 +32,8 @@ if [[ $tagged == true ]]; then
     echo "$version is already released; nothing to do"
     exit 0
   fi
-  # gh publishes a release only after its assets upload, so an interrupted run leaves a draft.
-  # Delete it (the tag stays) and create the release again.
   [[ $draft != true ]] || gh release delete "$version" --yes
 fi
-# Read the lists from the tag when it exists: master can move on between a failed run and its retry.
 ref=HEAD
 [[ $tagged == false ]] || ref="refs/tags/$version"
 

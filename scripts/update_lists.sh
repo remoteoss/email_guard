@@ -125,7 +125,6 @@ normalize <"$priv/sources/free_list_base.txt" >"$work/base.txt"
 
 sort -u "$work/mailchecker.txt" "$work/extra_disposable.txt" |
   comm -23 - "$work/ours.txt" >"$work/disposable.txt"
-# The sources disagree on these: mailchecker calls them disposable, microlink calls them neither.
 comm -12 "$work/disposable.txt" "$work/allowlist.txt" >"$out/disputed.txt"
 comm -23 "$work/base.txt" "$work/inactive.txt" >"$work/base_active.txt"
 comm -23 "$work/microlink.txt" "$work/microlink_disposable.txt" |
