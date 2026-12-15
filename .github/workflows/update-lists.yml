@@ -42,7 +42,6 @@ jobs:
         with:
           otp-version: ${{ env.OTP_VERSION }}
           elixir-version: ${{ env.ELIXIR_VERSION }}
-      # No test before the build: a change to priv/sources/ is only consistent once the lists are rebuilt.
       - name: Build the lists from today's sources
         run: |
           scripts/update_lists.sh "$RUNNER_TEMP/lists"
