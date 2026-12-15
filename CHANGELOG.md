@@ -1,5 +1,8 @@
 # Changelog
 
+# 1.3.1
+- Updated the domain lists from their sources: disposable -0 +0, free -0 +188.
+
 # 1.3.0
 - The lists update every month from their sources: a GitHub Action opens a pull request, and merging it releases a new version. See "Updating the lists" in the README.
 - Updated the disposable list from mailchecker: 93 domains removed, 24,195 added.
