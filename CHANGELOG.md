@@ -1,5 +1,8 @@
 # Changelog
 
+# 1.3.3
+- Updated the domain lists from their sources: disposable -4 +0, free -6 +51.
+
 # 1.3.2
 - Updated the domain lists from their sources: disposable -0 +5, free -189 +1.
 
